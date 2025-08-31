@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<loadFolders>
+	<v1.5>
+		<li>/</li>
+		<li>1.5</li>
+		<li IfModActive="VanillaExpanded.VMemesE">
+			<li IfModActive ="c0ffee.rjw.events">Mods\Hedonist_Orgy</li>
+		</li>
+		<li IfModActive="vanillaracesexpanded.highmate">Mods\Highmate_Lovin\1.5</li>
+	</v1.5>
+</loadFolders>
