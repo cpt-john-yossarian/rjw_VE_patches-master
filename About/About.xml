@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-	<name>RJW VE Highmate and Ideology patches Modified by Nil</name>
+	<name>RJW VE Highmate and Ideology Patches (Continued)</name>
 	<author>igidim, nil, cptyossarian</author>
 	<supportedVersions>
 		<li>1.6</li>
@@ -31,7 +31,11 @@
 		<li>vanillaracesexpanded.highmate</li>
 		<li>c0ffee.rjw.events</li>
 	</loadAfter>
-	<packageId>rjw.VEpatches</packageId>
+	<packageId>cptyossarian.rjw_ve_patches</packageId>
+	<incompatibleWith>
+		<li>rjw.VEpatches</li> <!-- the original version -->
+		<li>kilana.rjw.highmate.patch</li> <!-- VRE Highmates and RJW Compatibility Patch -->
+	</incompatibleWith>
 	<!-- SUGGESTED TEXT: the last paragraph (take-down offer) -->
 	<description>
 RJW compatibility patches for Vanilla Ideology Expanded - Memes and Structures and Vanilla Races Expanded - Highmate.
