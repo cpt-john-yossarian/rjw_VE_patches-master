@@ -4,6 +4,8 @@
 	<author>igidim and nil</author>
 	<supportedVersions>
 		<li>1.5</li>
+		<li>1.6</li>
+		<li>1.7</li>
 	</supportedVersions>
 	<modDependencies>
 		<li>
@@ -36,6 +38,6 @@ RJW compatibility patches for Vanilla Ideology Expanded - Memes and Structures a
 
 Vanilla ideology patch replaces orgy ritual behavior with orgy behavior from c0ffee's RJW events. Requires RJW events to work, and will not apply patch if missing.
 
-Highmate patch makes Lovin' dependency need compatible with RJW's "Lovin'".
+Highmate patch makes Lovin' dependency need compatible with RJW's "Lovin'". On 1.6 and 1.7 it turns itself off when Kilana's "VRE Highmates and RJW Compatibility Patch" is active, so the two don't both drive the need.
 	</description>
 </ModMetaData>

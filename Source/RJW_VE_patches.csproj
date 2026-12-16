@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Builds RJW_VE_patches.dll for RimWorld 1.6 into ..\Mods\Highmate_Lovin\1.6\Assemblies\
+    Build: dotnet build -c Release   (in this folder; needs the .NET SDK and the .NET Framework 4.8.1 targeting pack).
+    net481 against the Krafs RimWorld 1.6 reference package. Build_1.7 makes the RimWorld 1.7 (net10) copy.
+    RJW and Highmate paths assume this repo sits in RimWorld\Mods next to rjw-master, with Highmate from the Workshop;
+    override with -p:RjwDll=<path> -p:HighmateDll=<path>.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net481</TargetFramework>
+    <AssemblyName>RJW_VE_patches</AssemblyName>
+    <RootNamespace>RJW_VE_patches</RootNamespace>
+    <Version>1.6.0</Version>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <OutputPath>..\Mods\Highmate_Lovin\1.6\Assemblies\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <DebugType>none</DebugType>
+    <RjwDll Condition="'$(RjwDll)' == ''">..\..\rjw-master\1.6\Assemblies\RJW.dll</RjwDll>
+    <HighmateDll Condition="'$(HighmateDll)' == ''">..\..\..\..\..\workshop\content\294100\2995385834\1.6\Assemblies\VanillaRacesExpandedHighmate.dll</HighmateDll>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Build_*\**" />
+    <None Remove="Build_*\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.6.4871" />
+    <PackageReference Include="Lib.Harmony" Version="2.3.6" ExcludeAssets="runtime" />
+    <Reference Include="RJW"><HintPath>$(RjwDll)</HintPath><Private>False</Private></Reference>
+    <Reference Include="VanillaRacesExpandedHighmate"><HintPath>$(HighmateDll)</HintPath><Private>False</Private></Reference>
+  </ItemGroup>
+</Project>

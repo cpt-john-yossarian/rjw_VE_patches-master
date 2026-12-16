@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Builds RJW_VE_patches.dll for RimWorld 1.7 into ..\..\Mods\Highmate_Lovin\1.7\Assemblies\
+    Build: dotnet build -c Release   (in this folder; needs the .NET 10 SDK or newer).
+    net10.0 against the Krafs RimWorld 1.7 reference package; compiles the same .cs files as the 1.6 project.
+    Same RJW/Highmate overrides as there, plus -p:HarmonyDll=<path> (Harmony 3 from the Harmony mod's 1.7 folder).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>RJW_VE_patches</AssemblyName>
+    <RootNamespace>RJW_VE_patches</RootNamespace>
+    <Version>1.7.0</Version>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <OutputPath>..\..\Mods\Highmate_Lovin\1.7\Assemblies\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <DebugType>none</DebugType>
+    <RjwDll Condition="'$(RjwDll)' == ''">..\..\..\rjw-master\1.6\Assemblies\RJW.dll</RjwDll>
+    <HighmateDll Condition="'$(HighmateDll)' == ''">..\..\..\..\..\..\workshop\content\294100\2995385834\1.6\Assemblies\VanillaRacesExpandedHighmate.dll</HighmateDll>
+    <HarmonyDll Condition="'$(HarmonyDll)' == ''">..\..\..\..\..\..\workshop\content\294100\2009463077\1.7\Assemblies\0Harmony.dll</HarmonyDll>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\**\*.cs" Exclude="..\obj\**;..\bin\**;..\Build_*\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.5028" />
+    <Reference Include="0Harmony"><HintPath>$(HarmonyDll)</HintPath><Private>False</Private></Reference>
+    <Reference Include="RJW"><HintPath>$(RjwDll)</HintPath><Private>False</Private></Reference>
+    <Reference Include="VanillaRacesExpandedHighmate"><HintPath>$(HighmateDll)</HintPath><Private>False</Private></Reference>
+  </ItemGroup>
+</Project>
