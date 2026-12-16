@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Renames Highmate's lovin' need to "psychic intimacy" while this patch drives it from RJW sex (slow mirror).
+     The act itself (initiate lovin' ability, got some lovin' thoughts) keeps its name. -->
+<Patch>
+	<!-- SUGGESTED TEXT -->
+	<Operation Class="PatchOperationReplace">
+		<xpath>Defs/NeedDef[defName="VRE_Lovin"]/label</xpath>
+		<value><label>psychic intimacy</label></value>
+	</Operation>
+	<!-- SUGGESTED TEXT -->
+	<Operation Class="PatchOperationReplace">
+		<xpath>Defs/NeedDef[defName="VRE_Lovin"]/description</xpath>
+		<value><description>People with a psychic intimacy dependency need regular sexual closeness. Any sex fills it, more when the sex is satisfying. It drains over about a month, faster for those with a high sex drive. If it runs out, the person will become very unhappy and may abandon the colony in search of it.</description></value>
+	</Operation>
+
+	<!-- SUGGESTED TEXT -->
+	<Operation Class="PatchOperationReplace">
+		<xpath>Defs/GeneDef[defName="VRE_LovinDependency"]/label</xpath>
+		<value><label>psychic intimacy dependency</label></value>
+	</Operation>
+	<!-- SUGGESTED TEXT -->
+	<Operation Class="PatchOperationReplace">
+		<xpath>Defs/GeneDef[defName="VRE_LovinDependency"]/description</xpath>
+		<value><description>Carriers of this gene need sexual intimacy on a regular basis to stay stable. Satisfying sex refills it; it drains over about a month, faster with a higher sex drive. After several days without it, carriers suffer from intimacy deprivation. If it runs out, they may abandon the colony.</description></value>
+	</Operation>
+
+	<!-- SUGGESTED TEXT -->
+	<Operation Class="PatchOperationReplace">
+		<xpath>Defs/HediffDef[defName="VRE_LovinDependencyHediff"]/label</xpath>
+		<value><label>psychic intimacy dependency</label></value>
+	</Operation>
+	<!-- SUGGESTED TEXT -->
+	<Operation Class="PatchOperationReplace">
+		<xpath>Defs/HediffDef[defName="VRE_LovinDependencyHediff"]/description</xpath>
+		<value><description>This person has a genetically-induced dependency on psychic intimacy. They need sexual closeness on a regular basis to be content. It drains over about a month, faster with a higher sex drive; satisfying sex refills it. If it runs out, they may abandon the colony.\n\nTakes effect after age: 16.</description></value>
+	</Operation>
+
+	<!-- SUGGESTED TEXT -->
+	<Operation Class="PatchOperationReplace">
+		<xpath>Defs/ThoughtDef[defName="VRE_LovinNeedThoughts"]/stages/li[1]/label</xpath>
+		<value><label>needs psychic intimacy</label></value>
+	</Operation>
+	<!-- SUGGESTED TEXT -->
+	<Operation Class="PatchOperationReplace">
+		<xpath>Defs/ThoughtDef[defName="VRE_LovinNeedThoughts"]/stages/li[1]/description</xpath>
+		<value><description>I crave closeness. I need someone, soon.</description></value>
+	</Operation>
+	<!-- SUGGESTED TEXT -->
+	<Operation Class="PatchOperationReplace">
+		<xpath>Defs/ThoughtDef[defName="VRE_LovinNeedThoughts"]/stages/li[2]/label</xpath>
+		<value><label>demands psychic intimacy</label></value>
+	</Operation>
+	<!-- SUGGESTED TEXT -->
+	<Operation Class="PatchOperationReplace">
+		<xpath>Defs/ThoughtDef[defName="VRE_LovinNeedThoughts"]/stages/li[2]/description</xpath>
+		<value><description>The silence in my head is unbearable. I need to be close to someone, right now.</description></value>
+	</Operation>
+	<!-- SUGGESTED TEXT -->
+	<Operation Class="PatchOperationReplace">
+		<xpath>Defs/ThoughtDef[defName="VRE_LovinNeedThoughts"]/stages/li[3]/label</xpath>
+		<value><label>demands psychic intimacy (leaving)</label></value>
+	</Operation>
+	<!-- SUGGESTED TEXT -->
+	<Operation Class="PatchOperationReplace">
+		<xpath>Defs/ThoughtDef[defName="VRE_LovinNeedThoughts"]/stages/li[3]/description</xpath>
+		<value><description>No one here can reach me anymore. I'll find closeness somewhere else.</description></value>
+	</Operation>
+</Patch>

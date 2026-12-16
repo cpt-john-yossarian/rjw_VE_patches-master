@@ -1,30 +1,170 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using HarmonyLib;
 using rjw;
+using UnityEngine;
 using VanillaRacesExpandedHighmate;
 using Verse;
 
 namespace RJW_VE_patches
 {
-	/// <summary>Keeps Highmate's Lovin' need equal to RJW's sex need, so RJW sex fulfils it.
-	/// Rebuilt for 1.6/1.7 from the decompiled 1.5 DLL (igidim and nil); the old extra patch on
-	/// Need_Lovin.NeedInterval did nothing (it only acted when the need was Need_Sex) and is dropped.</summary>
+	/// <summary>
+	/// "Slow mirror": Highmate's lovin' need (renamed psychic intimacy) keeps its own ~30-day clock, but RJW sets
+	/// how fast it runs (sex drive) and how much each act refills it (the sex need gain of that act).
+	/// Equations VE-01 / VE-02 in the equations workbook.
+	/// </summary>
 	[StaticConstructorOnStartup]
 	public static class RJW_VE_main
 	{
 		static RJW_VE_main()
 		{
-			new Harmony("com.rjw.ve_highmate_patch").PatchAll(typeof(RJW_VE_main).Assembly);
+			var harmony = new Harmony("com.rjw.ve_highmate_patch");
+			harmony.PatchAll(typeof(RJW_VE_main).Assembly);
+			// After every static constructor, so the other mods' patches exist when we remove them.
+			LongEventHandler.ExecuteWhenFinished(() => OtherRefills.Remove(harmony));
+			PsychicIntimacyText.Apply();
+			if (Prefs.DevMode)
+				IntimacyMath.SelfCheck();
 		}
 	}
 
-	[HarmonyPatch(typeof(Need_Sex), nameof(Need_Sex.NeedInterval))]
-	public static class Need_Sex_NeedInterval_Patch
+	/// <summary>VE-01: decay. Highmate's flat 1/30 per day becomes (1/30) x m per day.</summary>
+	public static class IntimacyMath
 	{
-		public static void Postfix(Need_Sex __instance, Pawn ___pawn)
+		public const float HighmateDecayPerInterval = 8.33E-05f; // Highmate: 1/30 per day, 400 intervals a day
+		public const float MinFactor = 0.5f, MaxFactor = 2f;
+
+		/// <summary>m = clamp(sqrt(RJW sex drive x RJW sex-need fall factor), 0.5, 2): 15 to 60 days, 30 at drive 1.</summary>
+		public static float DecayFactor(float sexDrive, float fallFactor)
+			=> Mathf.Clamp(Mathf.Sqrt(Mathf.Max(0f, sexDrive * fallFactor)), MinFactor, MaxFactor);
+
+		/// <summary>Dev mode only: the decay factor gives the days in VE-01.</summary>
+		internal static void SelfCheck()
 		{
-			Need_Lovin lovin = ___pawn?.needs?.TryGetNeed<Need_Lovin>();
+			(float drive, float fall, float m)[] cases =
+			{
+				(1f, 1f, 1f), (4f, 1f, 2f), (9f, 1f, 2f), (0.25f, 1f, 0.5f), (0f, 1f, 0.5f), (1f, 2f, 1.4142f), (3f, 1f, 1.7321f),
+			};
+			foreach (var c in cases)
+				if (Mathf.Abs(DecayFactor(c.drive, c.fall) - c.m) > 0.001f)
+					Log.Error($"[RJW VE patches] self-check failed: DecayFactor({c.drive}, {c.fall}) = {DecayFactor(c.drive, c.fall)}, expected {c.m}");
+		}
+
+		/// <summary>RJW holds the sex need of asexual pawns and pawns who can't have sex: they keep Highmate's own clock.</summary>
+		public static bool RjwDrivesNeed(Pawn pawn)
+			=> pawn.needs?.TryGetNeed<Need_Sex>() != null && !xxx.is_asexual(pawn) && xxx.can_do_loving(pawn);
+	}
+
+	[HarmonyPatch(typeof(Need_Lovin), nameof(Need_Lovin.NeedInterval))]
+	public static class Need_Lovin_NeedInterval_Patch
+	{
+		public static bool Prefix(Need_Lovin __instance, Pawn ___pawn)
+		{
+			if (___pawn == null || !IntimacyMath.RjwDrivesNeed(___pawn))
+				return true; // Highmate's own decay
+			if (__instance.IsFrozen)
+				return false;
+			float m = IntimacyMath.DecayFactor(xxx.get_sex_drive(___pawn), Need_Sex.GetFallFactorFor(___pawn));
+			__instance.CurLevel -= IntimacyMath.HighmateDecayPerInterval * m;
+			if (__instance.CurLevel < 0.01f)
+				__instance.TriggerBreak(); // Highmate's break: gives up and leaves, need reset to 50%
+			return false;
+		}
+	}
+
+	/// <summary>
+	/// VE-02: refill. Lovin' += what RJW (and every other mod) tried to add to the sex need during SatisfyPersonal,
+	/// measured before the need's cap at 100%, floored at 0.
+	/// </summary>
+	[HarmonyPatch(typeof(SexUtility), nameof(SexUtility.SatisfyPersonal))]
+	public static class SatisfyPersonal_Patch
+	{
+		[ThreadStatic] internal static Pawn capturing;
+		[ThreadStatic] internal static float added;
+		[ThreadStatic] private static int depth;
+
+		[HarmonyPriority(Priority.First)]
+		public static void Prefix(SexProps props)
+		{
+			if (depth++ > 0)
+				return;
+			capturing = props?.pawn;
+			added = 0f;
+		}
+
+		[HarmonyPriority(Priority.Last)]
+		public static void Finalizer()
+		{
+			if (--depth > 0)
+				return;
+			Pawn pawn = capturing;
+			float gain = added;
+			capturing = null;
+			added = 0f;
+			if (pawn == null || gain <= 0f)
+				return;
+			Need_Lovin lovin = pawn.needs?.TryGetNeed<Need_Lovin>();
 			if (lovin != null)
-				lovin.CurLevel = __instance.CurLevel;
+				lovin.CurLevel += gain;
+		}
+	}
+
+	[HarmonyPatch(typeof(Need_Sex), nameof(Need_Sex.CurLevel), MethodType.Setter)]
+	public static class Need_Sex_CurLevel_Patch
+	{
+		public static void Prefix(Need_Sex __instance, Pawn ___pawn, float value)
+		{
+			if (SatisfyPersonal_Patch.capturing != null && ___pawn == SatisfyPersonal_Patch.capturing)
+				SatisfyPersonal_Patch.added += value - __instance.CurLevel; // uncapped request
+		}
+	}
+
+	/// <summary>This patch replaces the other mods that set lovin' to 100% after any RJW sex.</summary>
+	internal static class OtherRefills
+	{
+		private static readonly (string owner, string patchType, string target)[] Known =
+		{
+			("com.RJWHighmatePatch", "RJW_LovinSex_Patch", "rjw.SexUtility:SatisfyPersonal"), // Kilana's VRE Highmates and RJW Compatibility Patch
+			("ReSpliceCharmweavers.Mod", "VRE_Highmate_RJW_patch", "rjw.AfterSexUtility:FinalizeThought"), // ReSplice: Charmweavers
+		};
+
+		internal static void Remove(Harmony harmony)
+		{
+			foreach (var (owner, patchType, target) in Known)
+			{
+				var method = AccessTools.Method(target);
+				var info = method == null ? null : Harmony.GetPatchInfo(method);
+				if (info == null)
+					continue;
+				foreach (Patch p in info.Postfixes.Where(p => p.owner == owner && p.PatchMethod.DeclaringType?.Name == patchType).ToList())
+				{
+					harmony.Unpatch(method, p.PatchMethod);
+					Log.Message($"[RJW VE patches] Psychic intimacy replaces {patchType} ({owner}).");
+				}
+			}
+		}
+	}
+
+	/// <summary>English Keyed text for the renamed need (other languages keep theirs).</summary>
+	internal static class PsychicIntimacyText
+	{
+		// SUGGESTED TEXT
+		private static readonly Dictionary<string, string> Keyed = new Dictionary<string, string>
+		{
+			{ "VRE_NotEnoughLovin", "Demands psychic intimacy" },
+			{ "VRE_LovinNeed", "Psychic intimacy need" },
+			{ "VRE_LovinNeedDesc", "These people have low psychic intimacy (less than 50%). It drains over about a month, faster for those with a high sex drive. If it reaches 0%, they will attempt to leave the colony:\n\n{0}" },
+		};
+
+		internal static void Apply()
+		{
+			LoadedLanguage lang = LanguageDatabase.activeLanguage;
+			if (lang == null || lang != LanguageDatabase.defaultLanguage)
+				return;
+			foreach (var kv in Keyed)
+				if (lang.keyedReplacements.TryGetValue(kv.Key, out var r))
+					r.value = kv.Value;
 		}
 	}
 }
