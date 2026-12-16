@@ -32,6 +32,7 @@
 		<li>c0ffee.rjw.events</li>
 	</loadAfter>
 	<packageId>rjw.VEpatches</packageId>
+	<!-- SUGGESTED TEXT: the last paragraph (take-down offer) -->
 	<description>
 RJW compatibility patches for Vanilla Ideology Expanded - Memes and Structures and Vanilla Races Expanded - Highmate.
 
@@ -40,5 +41,7 @@ Vanilla ideology patch replaces orgy ritual behavior with orgy behavior from c0f
 Highmate patch makes Lovin' dependency need compatible with RJW's "Lovin'".
 
 Highmate's lovin' need becomes "psychic intimacy". It still lasts about 30 days, faster or slower with the pawn's RJW sex drive (15 to 60 days), and each RJW sex act refills it by as much as it satisfied the pawn's sex need. It replaces the full refill from Kilana's "VRE Highmates and RJW Compatibility Patch" and from ReSplice: Charmweavers.
+
+I did not make this mod; I updated it to 1.6 and 1.7 and reworked the Highmate patch. The original authors are igidim and nil. The original looks abandoned, so I have taken over maintenance. If they ask, I will take this down.
 	</description>
 </ModMetaData>
