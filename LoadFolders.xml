@@ -2,12 +2,6 @@
 <loadFolders>
 	<!-- RJW Events (c0ffee.rjw.events) is a dependency in About.xml, so the orgy patch only checks for Memes.
 	     The game reads one condition per <li>; the old nested <li> only applied the outer one. -->
-	<v1.5>
-		<li>/</li>
-		<li>1.5</li>
-		<li IfModActive="VanillaExpanded.VMemesE">Mods\Hedonist_Orgy</li>
-		<li IfModActive="vanillaracesexpanded.highmate">Mods\Highmate_Lovin\1.5</li>
-	</v1.5>
 	<!-- 1.6/1.7: psychic intimacy (slow mirror). Replaces the lovin' refills of Kilana's patch and ReSplice: Charmweavers in code. -->
 	<v1.6>
 		<li>/</li>
