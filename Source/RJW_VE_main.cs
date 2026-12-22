@@ -102,12 +102,20 @@ namespace RJW_VE_patches
 			float gain = added;
 			capturing = null;
 			added = 0f;
-			if (pawn == null || gain <= 0f)
+			Need_Lovin lovin = pawn?.needs?.TryGetNeed<Need_Lovin>();
+			if (lovin == null)
 				return;
-			Need_Lovin lovin = pawn.needs?.TryGetNeed<Need_Lovin>();
-			if (lovin != null)
+			if (gain > 0f)
 				lovin.CurLevel += gain;
+			else if (Prefs.DevMode && !warnedNoGain && pawn.needs.TryGetNeed<Need_Sex>() != null)
+			{
+				// An RJW update that stops setting Need_Sex.CurLevel here would silently starve Highmates.
+				warnedNoGain = true;
+				Log.Warning($"[RJW VE patches] RJW sex gave {pawn.LabelShort} no sex need gain, so psychic intimacy was not refilled. If this happens after every act, RJW changed how SatisfyPersonal sets the need.");
+			}
 		}
+
+		private static bool warnedNoGain;
 	}
 
 	[HarmonyPatch(typeof(Need_Sex), nameof(Need_Sex.CurLevel), MethodType.Setter)]
@@ -157,14 +165,22 @@ namespace RJW_VE_patches
 			{ "VRE_LovinNeedDesc", "These people have low psychic intimacy (less than 50%). It drains over about a month, faster for those with a high sex drive. If it reaches 0%, they will attempt to leave the colony:\n\n{0}" },
 		};
 
-		internal static void Apply()
+		internal static void Apply() => Apply(LanguageDatabase.defaultLanguage);
+
+		internal static void Apply(LoadedLanguage lang)
 		{
-			LoadedLanguage lang = LanguageDatabase.activeLanguage;
-			if (lang == null || lang != LanguageDatabase.defaultLanguage)
+			if (lang?.folderName != LanguageDatabase.DefaultLangFolderName)
 				return;
 			foreach (var kv in Keyed)
 				if (lang.keyedReplacements.TryGetValue(kv.Key, out var r))
 					r.value = kv.Value;
 		}
+	}
+
+	/// <summary>A language change reloads English keyed text without rerunning our static constructor: apply again.</summary>
+	[HarmonyPatch(typeof(LoadedLanguage), nameof(LoadedLanguage.LoadData))]
+	public static class LoadedLanguage_LoadData_Patch
+	{
+		public static void Postfix(LoadedLanguage __instance) => PsychicIntimacyText.Apply(__instance);
 	}
 }
