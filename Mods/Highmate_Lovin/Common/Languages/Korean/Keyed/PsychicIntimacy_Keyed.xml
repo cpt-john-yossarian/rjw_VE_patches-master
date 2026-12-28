@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not checked by a native speaker. -->
+<LanguageData>
+  <VRE_NotEnoughLovin>너무 오랫동안 정신적 친밀감을 나누지 못함</VRE_NotEnoughLovin>
+  <VRE_LovinNeed>정신적 친밀감 부족</VRE_LovinNeed>
+  <VRE_LovinNeedDesc>다음 사람들은 정신적 친밀감이 부족합니다(50% 미만). 정신적 친밀감은 약 한 달에 걸쳐 줄어들며, 성욕이 강한 사람은 더 빨리 줄어듭니다. 0%가 되면 정착지를 떠나려 합니다.\n\n{0}</VRE_LovinNeedDesc>
+</LanguageData>
