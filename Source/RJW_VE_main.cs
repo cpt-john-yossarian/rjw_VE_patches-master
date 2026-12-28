@@ -160,8 +160,8 @@ namespace RJW_VE_patches
 		// SUGGESTED TEXT
 		private static readonly Dictionary<string, string> Keyed = new Dictionary<string, string>
 		{
-			{ "VRE_NotEnoughLovin", "Demands psychic intimacy" },
-			{ "VRE_LovinNeed", "Psychic intimacy need" },
+			{ "VRE_NotEnoughLovin", "Went too long without psychic intimacy" },
+			{ "VRE_LovinNeed", "Low psychic intimacy" },
 			{ "VRE_LovinNeedDesc", "These people have low psychic intimacy (less than 50%). It drains over about a month, faster for those with a high sex drive. If it reaches 0%, they will attempt to leave the colony:\n\n{0}" },
 		};
 

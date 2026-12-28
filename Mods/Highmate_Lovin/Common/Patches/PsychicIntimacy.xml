@@ -10,7 +10,7 @@
 	<!-- SUGGESTED TEXT -->
 	<Operation Class="PatchOperationReplace">
 		<xpath>Defs/NeedDef[defName="VRE_Lovin"]/description</xpath>
-		<value><description>People with a psychic intimacy dependency need regular sexual closeness. Any sex fills it, more when the sex is satisfying. It drains over about a month, faster for those with a high sex drive. If it runs out, the person will become very unhappy and may abandon the colony in search of it.</description></value>
+		<value><description>People with a psychic intimacy dependency need regular sexual closeness. Any sex restores some of it, and more satisfying sex restores more. It drains over about a month, faster for those with a high sex drive. If it runs out, the person may abandon the colony in search of it.</description></value>
 	</Operation>
 
 	<!-- SUGGESTED TEXT -->
@@ -21,7 +21,7 @@
 	<!-- SUGGESTED TEXT -->
 	<Operation Class="PatchOperationReplace">
 		<xpath>Defs/GeneDef[defName="VRE_LovinDependency"]/description</xpath>
-		<value><description>Carriers of this gene need sexual intimacy on a regular basis to stay stable. Satisfying sex refills it; it drains over about a month, faster with a higher sex drive. After several days without it, carriers suffer from intimacy deprivation. If it runs out, they may abandon the colony.</description></value>
+		<value><description>Carriers of this gene need regular sexual intimacy to stay stable. Sex restores it; it drains over about a month, faster with a higher sex drive. As it runs low, their mood suffers badly. If it runs out, they may abandon the colony.</description></value>
 	</Operation>
 
 	<!-- SUGGESTED TEXT -->
@@ -32,7 +32,7 @@
 	<!-- SUGGESTED TEXT -->
 	<Operation Class="PatchOperationReplace">
 		<xpath>Defs/HediffDef[defName="VRE_LovinDependencyHediff"]/description</xpath>
-		<value><description>This person has a genetically-induced dependency on psychic intimacy. They need sexual closeness on a regular basis to be content. It drains over about a month, faster with a higher sex drive; satisfying sex refills it. If it runs out, they may abandon the colony.\n\nTakes effect after age: 16.</description></value>
+		<value><description>This person has a genetically-induced dependency on psychic intimacy. They need sexual closeness on a regular basis to be content. It drains over about a month, faster with a higher sex drive; satisfying sex refills it. If it runs out, they may abandon the colony.</description></value>
 	</Operation>
 
 	<!-- SUGGESTED TEXT -->
