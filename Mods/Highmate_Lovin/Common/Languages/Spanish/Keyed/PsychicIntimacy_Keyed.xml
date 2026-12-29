@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not checked by a native speaker. -->
+<LanguageData>
+  <VRE_NotEnoughLovin>Demasiado tiempo sin intimidad psíquica</VRE_NotEnoughLovin>
+  <VRE_LovinNeed>Intimidad psíquica baja</VRE_LovinNeed>
+  <VRE_LovinNeedDesc>Estas personas tienen poca intimidad psíquica (menos del 50%). Se agota en aproximadamente un mes, más rápido en quienes tienen un deseo sexual alto. Si llega al 0%, intentarán abandonar la colonia:\n\n{0}</VRE_LovinNeedDesc>
+</LanguageData>

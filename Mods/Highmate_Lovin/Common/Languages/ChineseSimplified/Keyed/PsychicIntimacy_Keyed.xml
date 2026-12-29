@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not checked by a native speaker. -->
+<LanguageData>
+  <VRE_NotEnoughLovin>太久没有得到心灵亲密</VRE_NotEnoughLovin>
+  <VRE_LovinNeed>心灵亲密不足</VRE_LovinNeed>
+  <VRE_LovinNeedDesc>以下人员的心灵亲密不足（低于50%）。它会在大约一个月内逐渐耗尽，性欲强的人消耗得更快。如果降到0%，他们会试图离开殖民地：\n\n{0}</VRE_LovinNeedDesc>
+</LanguageData>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machine translation, not checked by a native speaker. -->
+<LanguageData>
+  <VRE_NotEnoughLovin>Слишком долго без психической близости</VRE_NotEnoughLovin>
+  <VRE_LovinNeed>Мало психической близости</VRE_LovinNeed>
+  <VRE_LovinNeedDesc>У этих людей мало психической близости (меньше 50%). Она иссякает примерно за месяц, а при высоком интересе к сексу — быстрее. Если она упадёт до 0%, они попытаются покинуть поселение:\n\n{0}</VRE_LovinNeedDesc>
+</LanguageData>
