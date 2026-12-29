@@ -75,7 +75,7 @@ namespace RJW_VE_patches
 
 	/// <summary>
 	/// VE-02: refill. Lovin' += what RJW (and every other mod) tried to add to the sex need during SatisfyPersonal,
-	/// measured before the need's cap at 100%, floored at 0.
+	/// measured before the need's cap at 100%, floored at 0. A rape victim gets nothing.
 	/// </summary>
 	[HarmonyPatch(typeof(SexUtility), nameof(SexUtility.SatisfyPersonal))]
 	public static class SatisfyPersonal_Patch
@@ -89,7 +89,7 @@ namespace RJW_VE_patches
 		{
 			if (depth++ > 0)
 				return;
-			capturing = props?.pawn;
+			capturing = IsRapeVictim(props) ? null : props?.pawn; // null: neither hook adds anything, and no dev warning
 			added = 0f;
 		}
 
@@ -116,6 +116,10 @@ namespace RJW_VE_patches
 		}
 
 		private static bool warnedNoGain;
+
+		/// <summary>The receiver of a rape (or a bound pawn without a partner). Not isRapist: RJW copies that flag to both sides.</summary>
+		internal static bool IsRapeVictim(SexProps props)
+			=> props != null && props.isRape && (props.isReceiver || props.partner == null);
 	}
 
 	[HarmonyPatch(typeof(Need_Sex), nameof(Need_Sex.CurLevel), MethodType.Setter)]
@@ -157,7 +161,6 @@ namespace RJW_VE_patches
 	/// <summary>English Keyed text for the renamed need (other languages keep theirs).</summary>
 	internal static class PsychicIntimacyText
 	{
-		// SUGGESTED TEXT
 		private static readonly Dictionary<string, string> Keyed = new Dictionary<string, string>
 		{
 			{ "VRE_NotEnoughLovin", "Went too long without psychic intimacy" },
