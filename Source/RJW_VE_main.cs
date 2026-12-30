@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using HarmonyLib;
+using RimWorld;
 using rjw;
 using UnityEngine;
 using VanillaRacesExpandedHighmate;
@@ -22,7 +24,11 @@ namespace RJW_VE_patches
 			var harmony = new Harmony("com.rjw.ve_highmate_patch");
 			harmony.PatchAll(typeof(RJW_VE_main).Assembly);
 			// After every static constructor, so the other mods' patches exist when we remove them.
-			LongEventHandler.ExecuteWhenFinished(() => OtherRefills.Remove(harmony));
+			LongEventHandler.ExecuteWhenFinished(() =>
+			{
+				OtherRefills.Remove(harmony);
+				OtherMods.Patch(harmony);
+			});
 			PsychicIntimacyText.Apply();
 			if (Prefs.DevMode)
 				IntimacyMath.SelfCheck();
@@ -68,20 +74,47 @@ namespace RJW_VE_patches
 			float m = IntimacyMath.DecayFactor(xxx.get_sex_drive(___pawn), Need_Sex.GetFallFactorFor(___pawn));
 			__instance.CurLevel -= IntimacyMath.HighmateDecayPerInterval * m;
 			if (__instance.CurLevel < 0.01f)
-				__instance.TriggerBreak(); // Highmate's break: gives up and leaves, need reset to 50%
+				__instance.TriggerBreak(); // gives up and leaves; see Need_Lovin_TriggerBreak_Patch
 			return false;
 		}
 	}
 
 	/// <summary>
+	/// Highmate resets the need to 50% even if nobody left: slaves and prisoners can't take this break, nor can anyone asleep or downed.
+	/// Now it stays empty and tries again, and is only reset once they really leave.
+	/// </summary>
+	[HarmonyPatch(typeof(Need_Lovin), nameof(Need_Lovin.TriggerBreak))]
+	public static class Need_Lovin_TriggerBreak_Patch
+	{
+		public static bool Prefix(Need_Lovin __instance, Pawn ___pawn)
+		{
+			if (InternalDefOf.GiveUpExit.Worker.TryStart(___pawn, "VRE_NotEnoughLovin".Translate(), true))
+				__instance.CurLevel = 0.5f;
+			return false;
+		}
+	}
+
+	/// <summary>For other mods (RJW Firm Hand calls this by name): refill outside of an RJW act.</summary>
+	public static class PsychicIntimacy
+	{
+		public static void Refill(Pawn pawn, float amount)
+		{
+			if (amount > 0f && pawn?.needs?.TryGetNeed<Need_Lovin>() is Need_Lovin lovin)
+				lovin.CurLevel += amount;
+		}
+	}
+
+	/// <summary>
 	/// VE-02: refill. Lovin' += what RJW (and every other mod) tried to add to the sex need during SatisfyPersonal,
-	/// measured before the need's cap at 100%, floored at 0. A rape victim gets nothing.
+	/// measured before the need's cap at 100%, floored at 0. A rape victim or a denied pawn gets nothing.
+	/// VE-03: x1.5 with the partner they are psychically bonded to.
 	/// </summary>
 	[HarmonyPatch(typeof(SexUtility), nameof(SexUtility.SatisfyPersonal))]
 	public static class SatisfyPersonal_Patch
 	{
 		[ThreadStatic] internal static Pawn capturing;
 		[ThreadStatic] internal static float added;
+		[ThreadStatic] private static float factor;
 		[ThreadStatic] private static int depth;
 
 		[HarmonyPriority(Priority.First)]
@@ -89,8 +122,9 @@ namespace RJW_VE_patches
 		{
 			if (depth++ > 0)
 				return;
-			capturing = IsRapeVictim(props) ? null : props?.pawn; // null: neither hook adds anything, and no dev warning
+			capturing = IsRapeVictim(props) || OtherMods.Denied(props?.pawn) ? null : props?.pawn; // null: neither hook adds anything, and no dev warning
 			added = 0f;
+			factor = Bonded(props?.pawn, props?.partner) ? BondFactor : 1f;
 		}
 
 		[HarmonyPriority(Priority.Last)]
@@ -106,7 +140,7 @@ namespace RJW_VE_patches
 			if (lovin == null)
 				return;
 			if (gain > 0f)
-				lovin.CurLevel += gain;
+				lovin.CurLevel += gain * factor;
 			else if (Prefs.DevMode && !warnedNoGain && pawn.needs.TryGetNeed<Need_Sex>() != null)
 			{
 				// An RJW update that stops setting Need_Sex.CurLevel here would silently starve Highmates.
@@ -116,6 +150,11 @@ namespace RJW_VE_patches
 		}
 
 		private static bool warnedNoGain;
+
+		public const float BondFactor = 1.5f;
+
+		internal static bool Bonded(Pawn pawn, Pawn partner)
+			=> partner != null && pawn?.health?.hediffSet?.hediffs.Any(h => h is Hediff_PsychicBond bond && bond.target == partner) == true;
 
 		/// <summary>The receiver of a rape (or a bound pawn without a partner). Not isRapist: RJW copies that flag to both sides.</summary>
 		internal static bool IsRapeVictim(SexProps props)
@@ -129,6 +168,8 @@ namespace RJW_VE_patches
 		{
 			if (SatisfyPersonal_Patch.capturing != null && ___pawn == SatisfyPersonal_Patch.capturing)
 				SatisfyPersonal_Patch.added += value - __instance.CurLevel; // uncapped request
+			else if (OtherMods.roadShow)
+				PsychicIntimacy.Refill(___pawn, OtherMods.RoadShowRefill);
 		}
 	}
 
@@ -156,6 +197,48 @@ namespace RJW_VE_patches
 				}
 			}
 		}
+	}
+
+	/// <summary>Optional mods, found by name. A warning if one is on but its method is gone.</summary>
+	internal static class OtherMods
+	{
+		/// <summary>VE-04: what Hotels and Recreation adds to the sex need per road show client. It caps the need itself, so the real amount can't be measured.</summary>
+		public const float RoadShowRefill = 0.2f;
+
+		internal static bool roadShow;
+		private static Func<Pawn, bool> isDenied;
+
+		/// <summary>RJW Dynamics puts the sex need of a denied pawn back after the act.</summary>
+		internal static bool Denied(Pawn pawn) => pawn != null && isDenied != null && isDenied(pawn);
+
+		internal static void Patch(Harmony harmony)
+		{
+			// Sets the need to 100% after any act between two people. Its caller also does the blood feeding, so only this step is skipped.
+			if (Find("vegapnk.rjw.genes", "RJWLoveFeeding.LustFeeding:FillNeed") is MethodInfo fill)
+			{
+				harmony.Patch(fill, prefix: new HarmonyMethod(typeof(OtherMods), nameof(Skip)));
+				Log.Message("[RJW VE patches] Psychic intimacy replaces LustFeeding.FillNeed (RJW Genes).");
+			}
+			if (Find("probablyinert.rjwdynamics", "RJWDynamics.Denial:IsDenied") is MethodInfo denied)
+				isDenied = (Func<Pawn, bool>)Delegate.CreateDelegate(typeof(Func<Pawn, bool>), denied);
+			// Paid sex in a caravan, without an RJW act.
+			if (Find("robtrg.hotelsandrecreation", "RJWHotel.RJWIntegration.WorldComponent_RoadShow:Hour") is MethodInfo hour)
+				harmony.Patch(hour, prefix: new HarmonyMethod(typeof(OtherMods), nameof(RoadShowStart)), finalizer: new HarmonyMethod(typeof(OtherMods), nameof(RoadShowEnd)));
+		}
+
+		private static MethodInfo Find(string packageId, string method)
+		{
+			if (ModLister.GetActiveModWithIdentifier(packageId, true) == null)
+				return null;
+			MethodInfo found = AccessTools.Method(method);
+			if (found == null)
+				Log.Warning($"[RJW VE patches] {packageId} is on, but {method} was not found. Its link with psychic intimacy is off.");
+			return found;
+		}
+
+		public static bool Skip() => false;
+		public static void RoadShowStart() => roadShow = true;
+		public static void RoadShowEnd() => roadShow = false;
 	}
 
 	/// <summary>English Keyed text for the renamed need (other languages keep theirs).</summary>
