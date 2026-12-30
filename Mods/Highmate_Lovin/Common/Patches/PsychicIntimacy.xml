@@ -8,7 +8,7 @@
 	</Operation>
 	<Operation Class="PatchOperationReplace">
 		<xpath>Defs/NeedDef[defName="VRE_Lovin"]/description</xpath>
-		<value><description>People with a psychic intimacy dependency need regular sexual closeness. Sex restores some of it, and more satisfying sex restores more, but being raped restores none. It drains over about a month, faster for those with a high sex drive. If it runs out, the person may abandon the colony in search of it.</description></value>
+		<value><description>People with a psychic intimacy dependency need regular sexual closeness. Sex restores some of it, and more satisfying sex restores more, but being raped restores none. Sex with a psychically bonded partner restores half as much again. It drains over about a month, faster for those with a high sex drive. If it runs out, the person may abandon the colony in search of it.</description></value>
 	</Operation>
 
 	<Operation Class="PatchOperationReplace">
